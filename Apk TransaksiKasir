@@ -1,0 +1,270 @@
+using System;
+using System.Collections.Generic;
+
+namespace AplikasiTransaksiKasir
+{
+    // ============================================================
+    // Data Barang
+    // ============================================================
+    class Barang
+    {
+        public string Kode    { get; set; }
+        public string Nama    { get; set; }
+        public string Jenis   { get; set; }   // "Primer" / "Sekunder"
+        public double Harga   { get; set; }
+
+        public Barang(string kode, string nama, string jenis, double harga)
+        {
+            Kode  = kode;
+            Nama  = nama;
+            Jenis = jenis;
+            Harga = harga;
+        }
+    }
+
+    // ============================================================
+    //  Model: Item Transaksi
+    // ============================================================
+    class ItemTransaksi
+    {
+        public Barang Barang   { get; set; }
+        public int    Jumlah   { get; set; }
+        public double Subtotal => Barang.Harga * Jumlah;
+
+        public ItemTransaksi(Barang barang, int jumlah)
+        {
+            Barang = barang;
+            Jumlah = jumlah;
+        }
+    }
+
+    // ============================================================
+    //  Program Utama
+    // ============================================================
+    class Program
+    {
+        // ----------------------------------------------------------
+        //  Data Produk
+        // ----------------------------------------------------------
+        static List<Barang> daftarBarang = new List<Barang>
+        {
+            // === BARANG PRIMER (Sembako) ===
+            new Barang("001", "Beras",         "Primer",   15000),
+            new Barang("002", "Gula",          "Primer",   18000),
+            new Barang("003", "Telur",         "Primer",   25000),
+            new Barang("004", "Minyak Goreng", "Primer",   16000),
+            new Barang("005", "Tepung Terigu", "Primer",    9000),
+            new Barang("006", "Garam",         "Primer",    3000),
+            new Barang("007", "Mie Instan",    "Primer",    3500),
+            new Barang("008", "Kecap",         "Primer",    7000),
+
+            // === BARANG SEKUNDER ===
+            new Barang("201", "Snack",         "Sekunder",  8000),
+            new Barang("202", "Es Krim",       "Sekunder",  5000),
+            new Barang("203", "Pulpen",        "Sekunder",  3000),
+            new Barang("204", "Pensil",        "Sekunder",  2500),
+            new Barang("205", "Buku Tulis",    "Sekunder",  5000),
+            new Barang("206", "Penghapus",     "Sekunder",  1500),
+            new Barang("207", "Penggaris",     "Sekunder",  4000),
+            new Barang("208", "Susu Kotak",    "Sekunder",  3500),
+        };
+
+        // ----------------------------------------------------------
+        //  Entry Point
+        // ----------------------------------------------------------
+        static void Main(string[] args)
+        {
+            bool lanjut = true;
+            while (lanjut)
+            {
+                Console.Clear();
+                Console.WriteLine("===== Aplikasi Transaksi Kasir =====");
+                Console.WriteLine("[1] Transaksi Baru");
+                Console.WriteLine("[2] Lihat Daftar Barang");
+                Console.WriteLine("[0] Keluar");
+                Console.Write("\n Pilih Menu : ");
+                string pilihan = Console.ReadLine()?.Trim();
+                
+                switch (pilihan)
+                {
+                    case "1":
+                        ProsesTransaksi();
+                        break;
+                    case "2":
+                        TampilkanDaftarBarang();
+                        Console.Write("\nTekan Enter untuk melanjutkan...");
+                        Console.ReadLine();
+                        break;
+                    case "0":
+                        lanjut = false;
+                        break;
+                    default:
+                        Console.WriteLine("[!] Pilihan tidak valid.");
+                        Console.Write("Tekan Enter untuk melanjutkan...");
+                        Console.ReadLine();
+                        break;
+                }
+            }
+            
+            Console.Clear();
+            Console.WriteLine("Sampai Jumpa Kembali!");
+        }
+
+        // ----------------------------------------------------------
+        // Tampilkan Daftar Barang 
+        // ----------------------------------------------------------
+        static void TampilkanDaftarBarang()
+        {
+            Console.Clear();
+            Console.WriteLine("=== DAFTAR BARANG ===\n");
+
+            // --- Barang Primer ---
+            Console.WriteLine("[ BARANG PRIMER - Sembako ]\n");
+            Console.WriteLine($"{"KODE",-6} {"NAMA BARANG",-20} {"HARGA (Rp)",-15}");
+            Console.WriteLine(new string('-', 43));
+            foreach (var b in daftarBarang)
+                if (b.Jenis == "Primer")
+                    Console.WriteLine($"{b.Kode,-6} {b.Nama,-20} {b.Harga,13:N0}");
+    
+            Console.WriteLine();
+
+            // --- Barang Sekunder ---
+            Console.WriteLine("[ BARANG SEKUNDER ]\n");
+            Console.WriteLine($"{"KODE",-6} {"NAMA BARANG",-20} {"HARGA (Rp)",-15}");
+            Console.WriteLine(new string('-', 43));
+            foreach (var b in daftarBarang)
+                if (b.Jenis == "Sekunder")
+                    Console.WriteLine($"{b.Kode,-6} {b.Nama,-20} {b.Harga,13:N0}");
+        }
+    
+        // -----------------------------------------------------------
+        // Proses Transaksi 
+        // -----------------------------------------------------------
+        static void ProsesTransaksi()
+        {
+            List<ItemTransaksi> keranjang = new List<ItemTransaksi>();
+            bool tambahLagi = true;
+
+            while (tambahLagi)
+            {
+                Console.Clear();
+                Console.WriteLine("=== TRANSAKSI KASIR ===\n");
+   
+                // Tampilkan Keranjang Sementara
+                if (keranjang.Count > 0)
+                {
+                    Console.WriteLine("[ KERANJANG BELANJA ]\n");
+                    Console.WriteLine($"{"No",-4} {"Kode",-6} {"Nama",-20} {"Qty",-5} {"Harga Sat",-14} {"Subtotal"}");
+                    Console.WriteLine(new string('-', 65));
+                    int no = 1;
+                    foreach (var item in keranjang)
+                        Console.WriteLine($"{no++,-4} {item.Barang.Kode,-6} {item.Barang.Nama,-20} {item.Jumlah,-5} {item.Barang.Harga,12:N0}   {item.Subtotal,12:N0}");
+                    Console.WriteLine();
+                }
+    
+                // Input Kode Barang
+                Console.Write("Masukkan kode barang (atau '0' untuk selesai) : ");
+                string kodeInput = Console.ReadLine()?.Trim().ToUpper();
+
+                if (kodeInput == "0")
+                {
+                    if (keranjang.Count == 0)
+                    {
+                        Console.WriteLine("[!] Belum ada barang dipilih.");
+                        Console.Write("Tekan Enter untuk melanjutkan...");
+                        Console.ReadLine();
+                        return;
+                    }
+                    tambahLagi = false;
+                    continue;
+                }
+
+                // Cari Barang
+                Barang barangDipilih = daftarBarang.Find(b =>
+                    b.Kode.Equals(kodeInput, StringComparison.OrdinalIgnoreCase));
+
+                if (barangDipilih == null)
+                {
+                    Console.WriteLine("[!] Kode barang tidak ditemukan. Coba lagi.");
+                    Console.Write("Tekan Enter untuk melanjutkan...");
+                    Console.ReadLine();
+                    continue;
+                }
+
+                // Tampilkan Info Barang
+                Console.WriteLine($"\n  ✔ Barang ditemukan  : {barangDipilih.Nama}");
+                Console.WriteLine($"    Jenis             : Barang {barangDipilih.Jenis}");
+                Console.WriteLine($"    Harga Satuan      : Rp {barangDipilih.Harga:N0}");
+
+                // Input Jumlah
+                int jumlah = 0;
+                while (true)
+                {
+                    Console.Write("Masukkan jumlah beli : ");
+                    string inputJumlah = Console.ReadLine()?.Trim();
+                    if (int.TryParse(inputJumlah, out jumlah) && jumlah > 0)
+                        break;
+                    Console.WriteLine("[!] Jumlah harus angka positif.");
+                }
+
+                double subtotal = barangDipilih.Harga * jumlah;
+                Console.WriteLine($"\nHarga {jumlah} x Rp {barangDipilih.Harga:N0} = Rp {subtotal:N0}");
+
+                // Menyimpan ke Keranjang
+                var existing = keranjang.Find(i => i.Barang.Kode == barangDipilih.Kode);
+                if (existing != null)
+                    existing.Jumlah += jumlah;
+                else
+                    keranjang.Add(new ItemTransaksi(barangDipilih, jumlah));
+
+                Console.Write("\nTambah barang lagi? (y/n) : ");
+                string lagi = Console.ReadLine()?.Trim().ToLower();
+                if (lagi != "y") tambahLagi = false;
+            }
+
+            // --------------------------------------------------------
+            // Tampilkan Struk Pembayaran 
+            // --------------------------------------------------------
+            Console.Clear();
+            Console.WriteLine("=== STRUK PEMBAYARAN ===\n");
+
+            double totalBelanja = 0;
+            int nomor = 1;
+
+            Console.WriteLine($"{"No",-4} {"Kode",-6} {"Nama",-20} {"Qty",-5} {"Harga Sat",-14} {"Subtotal"}");
+            Console.WriteLine(new string('-', 65));
+            foreach (var item in keranjang)
+            {
+                Console.WriteLine($"{nomor++,-4} {item.Barang.Kode,-6} {item.Barang.Nama,-20} {item.Jumlah,-5} {item.Barang.Harga,12:N0}   {item.Subtotal,12:N0}");
+                totalBelanja += item.Subtotal;
+            }
+
+            Console.WriteLine(new string('=', 65));
+            Console.WriteLine($"{"TOTAL BELANJA",-46}: Rp {totalBelanja,12:N0}");
+    
+            // Input Pembayaran
+            double bayar = 0;
+            while (true)
+            {
+                Console.Write("\nJumlah Bayar (Rp) : ");
+                string inputBayar = Console.ReadLine()?.Trim().Replace(",", "").Replace(".", "");
+                if (double.TryParse(inputBayar, out bayar) && bayar >= totalBelanja)
+                    break;
+                if (bayar < totalBelanja)
+                    Console.WriteLine($"[!] Pembayaran kurang. Minimal Rp {totalBelanja:N0}");
+                else
+                    Console.WriteLine("[!] Input tidak valid.");
+            }
+
+            double kembalian = bayar - totalBelanja;
+            Console.WriteLine($"{"Jumlah Bayar",-46}: Rp {bayar,12:N0}");
+            Console.WriteLine($"{"KEMBALIAN",-46}: Rp {kembalian,12:N0}");
+            Console.WriteLine(new string('=', 65));
+            Console.WriteLine("Terima kasih telah berbelanja!");
+            Console.WriteLine(new string('=', 65));
+
+            Console.Write("\nTekan Enter untuk melanjutkan...");
+            Console.ReadLine();
+        }
+    }
+}
